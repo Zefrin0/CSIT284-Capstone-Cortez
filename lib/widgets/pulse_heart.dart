@@ -2,10 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+/// A beating heart with expanding rings and a gentle float.
+///
+/// [coreScale] is the heart circle's diameter as a fraction of [size].
+/// Use a bigger value (e.g. 0.62) when the widget is small, like in a header.
 class PulseHeart extends StatefulWidget {
-  const PulseHeart({super.key, this.size = 180});
+  const PulseHeart({super.key, this.size = 180, this.coreScale = 0.35});
 
   final double size;
+  final double coreScale;
 
   @override
   State<PulseHeart> createState() => _PulseHeartState();
@@ -56,7 +61,8 @@ class _PulseHeartState extends State<PulseHeart>
 
   Widget _ring(double phase, Color color) {
     final t = (_beatController.value + phase) % 1.0;
-    final diameter = widget.size * (0.35 + 0.65 * t);
+    final start = widget.coreScale;
+    final diameter = widget.size * (start + (1 - start) * t);
     return Container(
       width: diameter,
       height: diameter,
@@ -73,7 +79,8 @@ class _PulseHeartState extends State<PulseHeart>
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
-    final core = widget.size * 0.35;
+    final core = widget.size * widget.coreScale;
+    final floatAmplitude = widget.size * 0.07;
 
     return SizedBox(
       width: widget.size,
@@ -82,7 +89,8 @@ class _PulseHeartState extends State<PulseHeart>
         animation: Listenable.merge([_beatController, _floatController]),
         builder: (context, _) {
           final floatY =
-              math.sin(_floatController.value * math.pi) * 14 - 7;
+              math.sin(_floatController.value * math.pi) * floatAmplitude * 2 -
+                  floatAmplitude;
 
           return Transform.translate(
             offset: Offset(0, floatY),
@@ -102,7 +110,7 @@ class _PulseHeartState extends State<PulseHeart>
                       boxShadow: [
                         BoxShadow(
                           color: color.withValues(alpha: 0.35),
-                          blurRadius: 18,
+                          blurRadius: core * 0.25,
                           spreadRadius: 2,
                         ),
                       ],

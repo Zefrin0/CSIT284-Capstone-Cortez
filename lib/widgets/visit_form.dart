@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'pulse_heart.dart';
 
@@ -103,14 +104,7 @@ class _VisitFormState extends State<VisitForm> {
               children: [
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundColor: scheme.primaryContainer,
-                      child: Icon(
-                        Icons.medical_services_outlined,
-                        color: scheme.onPrimaryContainer,
-                      ),
-                    ),
+                    const PulseHeart(size: 76, coreScale: 0.62),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
@@ -118,13 +112,20 @@ class _VisitFormState extends State<VisitForm> {
                         children: [
                           Text(
                             'Log a clinic visit',
-                            style: textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
+                            style: GoogleFonts.outfit(
+                              textStyle: textTheme.titleLarge,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                              color: scheme.primary,
                             ),
                           ),
                           Text(
                             'Enter your student ID and a short symptom description.',
-                            style: textTheme.bodySmall?.copyWith(
+                            style: GoogleFonts.nunito(
+                              textStyle: textTheme.bodySmall,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
                               color: Colors.black54,
                             ),
                           ),
@@ -209,8 +210,6 @@ class _VisitFormState extends State<VisitForm> {
                 ),
                 const SizedBox(height: 16),
                 Center(child: _ConnectionPill(ready: widget.firebaseReady)),
-                const SizedBox(height: 32),
-                const Center(child: PulseHeart(size: 200)),
                 const SizedBox(height: 24),
               ],
             ),

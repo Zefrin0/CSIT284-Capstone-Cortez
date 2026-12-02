@@ -22,18 +22,25 @@ class ClinicVisitApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF2E6B5C));
     final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    final body = GoogleFonts.nunitoTextTheme(base.textTheme);
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Campus Clinic',
       theme: base.copyWith(
         scaffoldBackgroundColor: const Color(0xFFF4F8F6),
-        textTheme: GoogleFonts.poppinsTextTheme(base.textTheme),
+        textTheme: body.copyWith(
+          headlineLarge: GoogleFonts.outfit(textStyle: body.headlineLarge),
+          headlineMedium: GoogleFonts.outfit(textStyle: body.headlineMedium),
+          headlineSmall: GoogleFonts.outfit(textStyle: body.headlineSmall),
+          titleLarge: GoogleFonts.outfit(textStyle: body.titleLarge),
+          titleMedium: GoogleFonts.outfit(textStyle: body.titleMedium),
+        ),
         appBarTheme: AppBarTheme(
           backgroundColor: scheme.primary,
           foregroundColor: scheme.onPrimary,
           elevation: 0,
-          titleTextStyle: GoogleFonts.poppins(
+          titleTextStyle: GoogleFonts.outfit(
             fontSize: 20,
             fontWeight: FontWeight.w600,
             color: scheme.onPrimary,
