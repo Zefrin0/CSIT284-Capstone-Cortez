@@ -6,9 +6,11 @@ A Flutter mobile application for logging student visits to the campus clinic and
 
 ## Student Information
 
-| **Student Name** | Gabriel Ian C. Cortez |
+| | |
+|---|---|
+| **Full Name** | Gabriel Ian C. Cortez |
 | **Course** | CSIT284 – Platform-based Development (Mobile) |
-| **Section** | G01 |
+| **Year and Section** | 3rd Year – G01 |
 | **Workstation Number** | L12X16W30 |
 
 ---
