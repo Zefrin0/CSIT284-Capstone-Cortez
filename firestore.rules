@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// Cloud Firestore security rules for the Campus Clinic Visit Log.
+//
+// The app has no login (see "Known Limitations" in README.md), so these rules
+// cannot restrict WHO writes. Instead they validate WHAT is written:
+//   - only the clinic_visits collection is reachable
+//   - every visit must have exactly the expected fields with the right types
+//   - new visits always start as "waiting" with a server timestamp
+//   - the original visit time can never be changed by an update
+//
+// Deploy with:  firebase deploy --only firestore:rules
+// (or paste this file into Firebase Console > Firestore > Rules > Publish)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isNonEmptyString(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function isValidVisit(data) {
+      return data.keys().hasOnly(['studentName', 'studentId', 'symptom', 'visitedAt', 'status'])
+        && data.keys().hasAll(['studentName', 'studentId', 'symptom', 'visitedAt', 'status'])
+        && isNonEmptyString(data.studentName, 100)
+        && isNonEmptyString(data.studentId, 30)
+        && isNonEmptyString(data.symptom, 300)
+        && data.visitedAt is timestamp
+        && data.status in ['waiting', 'attended'];
+    }
+
+    match /clinic_visits/{visitId} {
+      // Nurse queue: live stream of all visits.
+      allow read: if true;
+
+      // Student form: new visits must be "waiting" and stamped by the server.
+      allow create: if isValidVisit(request.resource.data)
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.visitedAt == request.time;
+
+      // Nurse edit / mark attended: the visit time must stay the same.
+      allow update: if isValidVisit(request.resource.data)
+        && request.resource.data.visitedAt == resource.data.visitedAt;
+
+      // Nurse delete (the app asks for confirmation first).
+      allow delete: if true;
+    }
+
+    // Everything else in the database is locked.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
