@@ -19,10 +19,15 @@ void main() {
     final submit = find.text('Join clinic queue');
     await tester.ensureVisible(submit);
     await tester.tap(submit);
-    await tester.pumpAndSettle();
+    await tester.pump(); // start the async add
+    await tester.pump(const Duration(milliseconds: 100));
 
+    // NOTE: pumpAndSettle() never returns here because AppBackground and
+    // PulseHeart run repeating animations, so pump explicit durations.
     await tester.tap(find.byTooltip('Nurse view'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500)); // syringe animation
+    await tester.pump(); // route is pushed
+    await tester.pump(const Duration(milliseconds: 700)); // page transition
 
     expect(find.text('Test Student'), findsOneWidget);
   });

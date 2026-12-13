@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import '../data/demo_visits.dart';
-import '../firebase_options.dart'; 
+import '../firebase_options.dart';
 import 'clinic_visit.dart';
 
 /// Single source of truth for clinic visits.
@@ -23,16 +23,19 @@ class ClinicRepository {
       StreamController<List<ClinicVisit>>.broadcast();
 
   Future<void> initialize() async {
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    _firestore = FirebaseFirestore.instance;
-    firebaseReady = true;
-  } catch (_) {
-    firebaseReady = false;
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      _firestore = FirebaseFirestore.instance;
+      firebaseReady = true;
+    } catch (_) {
+      // Unsupported platform (e.g. Android/Linux not configured) or no
+      // network config: fall back to the in-memory demo store.
+      firebaseReady = false;
+    }
   }
-}
+
   CollectionReference<Map<String, dynamic>>? get _collection =>
       firebaseReady ? _firestore?.collection(_collectionName) : null;
 

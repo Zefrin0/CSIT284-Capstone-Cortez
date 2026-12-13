@@ -6,10 +6,21 @@ import '../widgets/app_background.dart';
 import '../widgets/edit_visit_dialog.dart';
 import '../widgets/queue_list.dart';
 
-class NurseQueueScreen extends StatelessWidget {
+class NurseQueueScreen extends StatefulWidget {
   const NurseQueueScreen({super.key, required this.repository});
 
   final ClinicRepository repository;
+
+  @override
+  State<NurseQueueScreen> createState() => _NurseQueueScreenState();
+}
+
+class _NurseQueueScreenState extends State<NurseQueueScreen> {
+  ClinicRepository get repository => widget.repository;
+
+  // Created once. Calling visitStream() inside build() would resubscribe
+  // (and flash the spinner) on every rebuild.
+  late final Stream<List<ClinicVisit>> _visits = repository.visitStream();
 
   Future<void> _run(
     BuildContext context,
@@ -86,7 +97,7 @@ class NurseQueueScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Clinic queue')),
       body: AppBackground(
         child: StreamBuilder<List<ClinicVisit>>(
-          stream: repository.visitStream(),
+          stream: _visits,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return Center(
